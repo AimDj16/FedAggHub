@@ -20,3 +20,13 @@ jobs:
       - run: .venv/bin/python -I -m unittest discover -s tests -v
       - run: .venv/bin/python -m pip install 'numpy>=1.26'
       - run: .venv/bin/python -I -m unittest discover -s tests -v
+  distillation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install ".[numpy,torch]"
+      - run: python -I -m unittest discover -s tests -v

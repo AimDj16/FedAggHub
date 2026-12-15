@@ -3,10 +3,13 @@
 FedAggHub is a standalone Python library for federated aggregation. The first
 development milestone focuses on model heterogeneity.
 
-**FA-06** adds [NeFL width and depth aggregation](docs/nefl.md). Earlier stages provide [FedRolex rolling selection](docs/fedrolex.md) alongside [HeteroFL server aggregation](docs/heterofl.md) for sequential
-classifiers. The package also supports [sample-weighted averaging](docs/averaging.md)
-and [explicit parameter maps](docs/mapping.md). Install the numerical backend with
-`python -m pip install ".[numpy]"`. The core remains dependency-free.
+**FA-07** adds [FedDF ensemble distillation](docs/feddf.md) through the optional
+PyTorch backend. Install it with `python -m pip install ".[torch]"`.
+
+The [NumPy backend](docs/averaging.md) supports sample-weighted averaging,
+[explicit parameter maps](docs/mapping.md), [HeteroFL](docs/heterofl.md),
+[FedRolex](docs/fedrolex.md) and [NeFL](docs/nefl.md).
+Install it with `python -m pip install ".[numpy]"`. The core remains dependency-free.
 
 ## Install from a checkout
 
