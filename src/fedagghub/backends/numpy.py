@@ -49,7 +49,22 @@ class NumPyBackend:
         """Uniform contributor mean, optionally restricted to trained classes."""
         return self._combine(source, updates, labels, classifier)
 
-    def _combine(self, source, updates, labels, classifier):
+    def reconstruct_fedrolex(self, source, updates, labels, classifier, prior):
+        """Mirror ResnetServerRoll.combine with weighting=avg and float32 counters."""
+        keys = {k for k, v in source.items() if v.ndim == 1 or k in classifier}
+        if prior is None:
+            prior = {k: np.ones(source[k].shape, dtype=np.float32) for k in keys}
+        if set(prior) != keys:
+            raise ValueError("invalid reference counter fields")
+        for k, v in prior.items():
+            if (v.shape != source[k].shape or v.dtype != np.float32
+                    or not np.isfinite(v).all() or (v < 1).any() or (v != np.floor(v)).any()):
+                raise ValueError("invalid reference counter")
+        counters = self.clone(prior)
+        result = self._combine(source, updates, labels, classifier, counters)
+        return (*result, counters)
+
+    def _combine(self, source, updates, labels, classifier, counters=None):
         if sum(n for _, _, n in updates) > np.iinfo(np.int64).max:
             raise OverflowError("mapped sample totals exceed int64")
         output = self.clone(source)
@@ -72,6 +87,22 @@ class NumPyBackend:
                 counts[key][index] += 1
                 totals[key][index] += n
                 selections.append((index, local, n))
+            if counters is not None:
+                # The reference aliases its counter copy after the first convolution.
+                # Later vectors and classifier rows see earlier clients' increments.
+                acc = np.zeros(value.shape, dtype=np.float32)
+                denom = np.zeros_like(acc)
+                with np.errstate(over="raise", invalid="raise"):
+                    for index, local, _ in selections:
+                        if key in counters:
+                            weight = counters[key][index]
+                            counters[key][index] += 1
+                        else:
+                            weight = 1
+                        acc[index] += weight * local
+                        denom[index] += weight
+                    np.divide(acc, denom, out=output[key], where=denom > 0)
+                continue
             acc = np.zeros(value.shape, dtype=np.float64)
             with np.errstate(over="raise", invalid="raise"):
                 for index, local, n in selections:

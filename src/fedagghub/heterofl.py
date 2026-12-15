@@ -44,6 +44,11 @@ class HeteroFL:
                 rates: Mapping[str, float], *, global_rate: float = 1.0,
                 labels: Mapping[str, tuple[int, ...]] | None = None):
         """Build fixed prefix maps. Supply a fresh plan ID on reassignment."""
+        return cls._prepare(plan, layers, rates, global_rate, labels,
+                            lambda width, ratio: tuple(range(ceil(width * ratio))))
+
+    @classmethod
+    def _prepare(cls, plan, layers, rates, global_rate, labels, select, shortcuts=()):
         if len(layers) < 2:
             raise ValueError("expected hidden and classifier layers")
         ids = {a.client_id for a in plan.assignments}
@@ -58,6 +63,7 @@ class HeteroFL:
 
         fields = {f.name: f for f in plan.assignments[0].source.fields}
         names = [name for layer in layers for name in (layer.weight, *layer.vectors)]
+        names.extend(item.weight for item in shortcuts)
         if len(names) != len(fields) or set(names) != set(fields):
             raise ValueError("declare every field exactly once")
         if any(f.role != "parameter" for f in fields.values()):
@@ -73,6 +79,15 @@ class HeteroFL:
         head = layers[-1]
         if len(fields[head.weight].shape) != 2:
             raise ValueError("expected a linear classifier")
+        hidden = [layer.weight for layer in layers[:-1]]
+        for item in shortcuts:
+            if (item.start not in hidden or item.end not in hidden
+                    or hidden.index(item.start) > hidden.index(item.end)):
+                raise ValueError("shortcut must span ordered hidden layers")
+            shape = fields[item.weight].shape
+            expected = (fields[item.end].shape[0], fields[item.start].shape[1])
+            if shape[:2] != expected or min(shape) < 1:
+                raise ValueError("shortcut shape differs from block endpoints")
         classes = tuple(range(previous))
         clients, rows = [], []
         for assignment in plan.assignments:
@@ -87,11 +102,18 @@ class HeteroFL:
             selections = []
             for layer in layers:
                 width, _, *kernel = fields[layer.weight].shape
-                outputs = classes if layer is head else tuple(range(ceil(width * ratio)))
+                outputs = classes if layer is head else select(width, ratio)
                 axes = (outputs, inputs, *(tuple(range(d)) for d in kernel))
                 selections.append(FieldMap(layer.weight, axes))
                 selections.extend(FieldMap(v, (outputs,)) for v in layer.vectors)
                 inputs = outputs
+            if shortcuts:
+                axes_by_name = {f.name: f.axes for f in selections}
+                for item in shortcuts:
+                    kernel = fields[item.weight].shape[2:]
+                    axes = (axes_by_name[item.end][0], axes_by_name[item.start][1],
+                            *(tuple(range(d)) for d in kernel))
+                    selections.append(FieldMap(item.weight, axes))
             clients.append(ClientMap(key, tuple(selections)))
         return cls(MappedPlan(plan, tuple(clients)), (head.weight, *head.vectors), tuple(rows))
 

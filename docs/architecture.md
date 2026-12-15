@@ -8,8 +8,8 @@ one model or a collection of models with diagnostics. Any reference data for
 distillation must be supplied explicitly by the caller.
 
 FA-00 established the architecture vocabulary. FA-01 implements the
-[full-state round contract](contracts.md). HeteroFL now supports sequential prefix selection. Rolling selection
-and distillation remain planned.
+[full-state round contract](contracts.md). HeteroFL now supports sequential prefix selection. [FedRolex](fedrolex.md) adds rolling selection.
+Distillation remains planned.
 
 ## Compatibility
 
