@@ -8,7 +8,7 @@ one model or a collection of models with diagnostics. Any reference data for
 distillation must be supplied explicitly by the caller.
 
 FA-00 established the architecture vocabulary. FA-01 implements the
-[full-state round contract](contracts.md). Mapping, numerical aggregation
+[full-state round contract](contracts.md). Architecture-specific selection policies
 and distillation remain planned.
 
 ## Compatibility

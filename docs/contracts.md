@@ -54,5 +54,5 @@ caller-owned and may be mutable.
 This contract checks consistency against the supplied plan. The caller must
 track freshness across calls and authenticate client identities. Matching
 metadata cannot prove the provenance of a payload. The core does not retain
-round history. Mapped submodels and knowledge transfer to inactive groups
-will require explicit extensions before those strategies are supported.
+round history. For mapped submodels see [FA-03](mapping.md). Knowledge transfer to inactive groups
+requires an explicit extension.

@@ -148,12 +148,7 @@ class AggregationResult(Generic[State]):
     inactive_model_ids: tuple[str, ...]
 
 
-def run_round(
-    plan: RoundPlan, models: Mapping[str, ModelState[State]],
-    contributions: Iterable[Contribution[State]], *,
-    backend: Backend[State], strategy: Strategy[State],
-) -> AggregationResult[State]:
-    """Validate against the authoritative plan, then isolate strategy execution."""
+def _validate_round(plan, models, contributions, backend, check_update=None):
     expected = {a.client_id: a for a in plan.assignments}
     specs = {a.source.model_id: a.source for a in plan.assignments}
     if set(models) != set(specs):
@@ -182,8 +177,21 @@ def run_round(
             raise ValueError("unknown client or mismatched model assignment/version")
         seen.add(client)
         active.add(update.assignment.source.model_id)
-        check(update.state, update.assignment.source)
+        if check_update is None:
+            check(update.state, update.assignment.source)
+        else:
+            check_update(update)
 
+    return specs, batch, active
+
+
+def run_round(
+    plan: RoundPlan, models: Mapping[str, ModelState[State]],
+    contributions: Iterable[Contribution[State]], *,
+    backend: Backend[State], strategy: Strategy[State],
+) -> AggregationResult[State]:
+    """Validate against the authoritative plan, then isolate strategy execution."""
+    specs, batch, active = _validate_round(plan, models, contributions, backend)
     inputs = {key: backend.clone(model.state) for key, model in models.items()}
     copies = tuple(replace(u, state=backend.clone(u.state)) for u in batch)
     outputs = strategy.aggregate(plan, inputs, copies)
@@ -192,7 +200,8 @@ def run_round(
     results = []
     for key, spec in specs.items():
         if key in active:
-            check(outputs[key], spec)
+            if _schema(backend.describe(outputs[key])) != spec.fields:
+                raise ValueError(f"state schema mismatch for {key}")
             next_spec = replace(spec, version=spec.version + 1)
             results.append(ModelState(next_spec, backend.clone(outputs[key])))
         else:
