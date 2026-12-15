@@ -50,4 +50,4 @@ dense diagnostics, which may be costly for large parent models.
 
 This interface supports partial participation with a single shared parent.
 It does not select indices, omit whole layers or infer model compatibility.
-For static prefixes see [HeteroFL](heterofl.md). Rolling and depth-specific policies are planned.
+For static prefixes see [HeteroFL](heterofl.md). For rolling windows see [FedRolex](fedrolex.md).
