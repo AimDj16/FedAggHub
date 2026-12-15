@@ -3,12 +3,15 @@
 FedAggHub is a standalone Python library for federated aggregation. The first
 development milestone focuses on model heterogeneity.
 
-[**Explore the six aggregation methods**](docs/methods/README.md) · [Validation and replay](docs/methods/validation.md)
+[**Explore all six aggregation methods**](docs/methods/README.md) · [Validation and replay](docs/methods/validation.md)
 
-The FA-00 checkout provides the core architecture vocabulary. For the six
-implemented methods, use the [FA-07 source](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb).
-The guide includes worked examples, diagrams, pseudocode and implementation
-limits for each method.
+**FA-07** adds [FedDF ensemble distillation](docs/feddf.md) through the optional
+PyTorch backend. Install it with `python -m pip install ".[torch]"`.
+
+The [NumPy backend](docs/averaging.md) supports sample-weighted averaging,
+[explicit parameter maps](docs/mapping.md), [HeteroFL](docs/heterofl.md),
+[FedRolex](docs/fedrolex.md) and [NeFL](docs/nefl.md).
+Install it with `python -m pip install ".[numpy]"`. The core remains dependency-free.
 
 ## Install from a checkout
 
@@ -18,6 +21,15 @@ Use Python 3.11 or later in an activated virtual environment. From the repositor
 python -m pip install .
 python -c "import fedagghub as f; print(f.__version__)"
 python -m unittest discover -s tests -v
+```
+
+The core installation skips tests for optional backends. To run the complete
+suite and the worked examples, install both extras in the same environment.
+
+```sh
+python -m pip install ".[numpy,torch]"
+python -I -m unittest discover -s tests -v
+python -I validation/check_method_examples.py
 ```
 
 For development, use `python -m pip install -e .`. The package has no runtime

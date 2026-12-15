@@ -1,11 +1,13 @@
-"""Framework-independent descriptions of client cohorts."""
+"""Public framework-independent aggregation contracts."""
 
-from enum import StrEnum
+from .architecture import ArchitectureRelation
+from .contracts import (
+    AggregationResult, Assignment, Backend, Contribution, FieldSpec, ModelState,
+    ModelSpec, RoundPlan, Strategy, run_round,
+)
 
-
-class ArchitectureRelation(StrEnum):
-    """Declared structural relationship. Strategies still validate compatibility."""
-
-    IDENTICAL = "identical"
-    STRUCTURALLY_RELATED = "structurally_related"
-    ARBITRARY = "arbitrary"
+__all__ = [
+    "AggregationResult", "ArchitectureRelation", "Assignment", "Backend",
+    "Contribution", "FieldSpec", "ModelState", "ModelSpec", "RoundPlan",
+    "Strategy", "run_round",
+]
