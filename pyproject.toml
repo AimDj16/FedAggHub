@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fedagghub"
-version = "0.1.0.dev1"
+version = "0.1.0.dev2"
 description = "Framework-independent foundations for federated aggregation"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.26"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -18,3 +18,5 @@ jobs:
       - run: .venv/bin/python -m pip install --no-index --no-deps dist/*.whl
       - run: .venv/bin/python -m pip check
       - run: .venv/bin/python -I -m unittest discover -s tests -v
+      - run: .venv/bin/python -m pip install 'numpy>=1.26'
+      - run: .venv/bin/python -I -m unittest discover -s tests -v

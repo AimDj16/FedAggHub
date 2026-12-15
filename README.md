@@ -3,9 +3,9 @@
 FedAggHub is a standalone Python library for federated aggregation. The first
 development milestone focuses on model heterogeneity.
 
-**FA-01** implements [round contracts](docs/contracts.md), input validation
-and strategy execution. Concrete aggregation algorithms and tensor backends
-are planned.
+**FA-02** adds sample-weighted FedAvg and cluster-wise FedAvg to the
+[round contracts](docs/contracts.md). Install the optional reference backend
+with `python -m pip install ".[numpy]"`. See [averaging](docs/averaging.md).
 
 ## Install from a checkout
 
