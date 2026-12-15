@@ -1,6 +1,6 @@
 # Aggregation methods
 
-[Project home](../../README.md) · [Validation and replay](validation.md) · [Numerical checks](../../validation/check_method_examples.py)
+[Project home](../../README.md) · [Paper evidence](paper-evidence.md) · [Validation and replay](validation.md) · [Numerical checks](../../validation/check_method_examples.py)
 
 Start with the relationship between the client models. A shared output vocabulary permits knowledge transfer. Averaging weights also requires a meaningful correspondence between parameters.
 
