@@ -8,7 +8,7 @@ one model or a collection of models with diagnostics. Any reference data for
 distillation must be supplied explicitly by the caller.
 
 FA-00 established the architecture vocabulary. FA-01 implements the
-[full-state round contract](contracts.md). Architecture-specific selection policies
+[full-state round contract](contracts.md). HeteroFL now supports sequential prefix selection. Rolling selection
 and distillation remain planned.
 
 ## Compatibility
@@ -65,7 +65,7 @@ requires the same ordering and meaning of the seven classes for distillation.
 | FA-01 | Core contracts and backend boundary | Fake backend, invalid inputs, round consistency, immutability |
 | FA-02 | FedAvg and architecture-wise FedAvg | Hand-calculated unequal weights, group isolation, single-group equivalence |
 | FA-03 | Parameter mapping | Extraction and reconstruction, overlap, uncovered coordinates |
-| FA-04 | HeteroFL | Static subnetwork mapping and method-specific state handling |
+| FA-04 | [HeteroFL](heterofl.md) | Static subnetwork mapping and method-specific state handling |
 | FA-05 | FedRolex | Round-dependent selection, wraparound and coverage |
 | FA-06 | NeFL | Width and depth correspondence, block-specific aggregation |
 | FA-07 | FedDF | Class alignment, ensemble targets and distillation behaviour |

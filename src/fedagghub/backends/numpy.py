@@ -43,6 +43,13 @@ class NumPyBackend:
                 for f in mapping.fields}
 
     def reconstruct(self, source, updates):
+        return self._combine(source, updates, None, ())
+
+    def reconstruct_heterofl(self, source, updates, labels, classifier):
+        """Uniform contributor mean, optionally restricted to trained classes."""
+        return self._combine(source, updates, labels, classifier)
+
+    def _combine(self, source, updates, labels, classifier):
         if sum(n for _, _, n in updates) > np.iinfo(np.int64).max:
             raise OverflowError("mapped sample totals exceed int64")
         output = self.clone(source)
@@ -55,13 +62,21 @@ class NumPyBackend:
             selections = []
             for mapping, state, n in updates:
                 field = next(f for f in mapping.fields if f.name == key)
-                index = np.ix_(*field.axes)
+                axes = field.axes
+                local = state[key]
+                if labels is not None and key in classifier:
+                    rows = labels[mapping.client_id]
+                    axes = (rows, *axes[1:])
+                    local = np.take(local, rows, axis=0)
+                index = np.ix_(*axes)
                 counts[key][index] += 1
                 totals[key][index] += n
-                selections.append((index, state[key], n))
+                selections.append((index, local, n))
             acc = np.zeros(value.shape, dtype=np.float64)
             with np.errstate(over="raise", invalid="raise"):
                 for index, local, n in selections:
-                    acc[index] += local.astype(np.float64, copy=False) * (n / totals[key][index])
+                    weight = (n / totals[key][index] if labels is None
+                              else 1.0 / counts[key][index])
+                    acc[index] += local.astype(np.float64, copy=False) * weight
                 np.copyto(output[key], acc, where=counts[key] > 0, casting="same_kind")
         return output, counts, totals

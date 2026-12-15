@@ -93,6 +93,10 @@ def extract_submodel(plan: MappedPlan, parent: ModelState[State], client_id: str
 def run_mapped_round(plan: MappedPlan, parent: ModelState[State], contributions,
                      *, backend: MappingBackend[State]) -> MappedResult[State]:
     """Validate local shapes against the server map, then reconstruct the parent."""
+    return _run_mapped(plan, parent, contributions, backend, backend.reconstruct)
+
+
+def _run_mapped(plan, parent, contributions, backend, reconstruct):
     maps = {client.client_id: client for client in plan.clients}
     spec = plan.parent
 
@@ -107,7 +111,7 @@ def run_mapped_round(plan: MappedPlan, parent: ModelState[State], contributions,
                                   backend, check_local)
     updates = [(maps[u.assignment.client_id], backend.clone(u.state), u.sample_count)
                for u in batch]
-    state, counts, totals = backend.reconstruct(backend.clone(parent.state), updates)
+    state, counts, totals = reconstruct(backend.clone(parent.state), updates)
     if _schema(backend.describe(state)) != spec.fields:
         raise ValueError("invalid reconstructed parent")
     model = ModelState(replace(spec, version=spec.version + 1), backend.clone(state))
