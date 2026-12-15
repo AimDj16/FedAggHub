@@ -111,3 +111,45 @@ class NumPyBackend:
                     acc[index] += local.astype(np.float64, copy=False) * weight
                 np.copyto(output[key], acc, where=counts[key] > 0, casting="same_kind")
         return output, counts, totals
+
+    def nested_extract(self, shared, specific, shapes):
+        out = self.clone(specific)
+        for key, shape in shapes.items():
+            out[key] = np.array(shared[key][tuple(map(slice, shape))], copy=True)
+        return out
+
+    def nested_average(self, shared, specific, groups, clear_shapes):
+        counts = {}
+        for key, source in shared.items():
+            count = counts[key] = np.zeros(source.shape, dtype=np.int64)
+            acc = np.zeros(source.shape, dtype=np.float64)
+            if key in clear_shapes:
+                source[tuple(map(slice, clear_shapes[key]))] = 0
+            for batch in groups.values():
+                for state in batch:
+                    if key in state:
+                        region = tuple(map(slice, state[key].shape))
+                        count[region] += 1
+                        acc[region] += state[key]
+            np.divide(acc, count, out=source, where=count > 0)
+
+        for group, fields in specific.items():
+            batch = groups[group]
+            if not batch:
+                continue
+            for key, source in fields.items():
+                if key.split(".")[-1] == "num_batches_tracked":
+                    if source.shape or source.dtype.kind not in "iu":
+                        raise ValueError("batch counters must be integer scalars")
+                    values = [int(source)] + [int(state[key]) for state in batch]
+                    if min(values) < 0 or sum(values) > np.iinfo(source.dtype).max:
+                        raise ValueError("negative or overflowing batch counter")
+                    source[...] = sum(values)
+                elif source.dtype.kind == "f":
+                    acc = np.zeros(source.shape, dtype=np.float64)
+                    for state in batch:
+                        acc += state[key] / np.float64(len(batch))
+                    source[...] = acc
+                else:
+                    raise ValueError("only batch counters may be non-floating")
+        return shared, specific, counts
