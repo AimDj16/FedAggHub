@@ -4,19 +4,17 @@
 
 ## Reproduce the examples
 
-The numerical snapshot uses [FA-07, commit bd74d93](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb). At the 15 December 2026 audit, the default checkout was FA-00 (64fc639). The stacked pull requests had merged into their parent development branches. Confirm the installed version before interpreting results.
-
-Run these commands from a clone containing this guide, in a fresh Python 3.12 virtual environment. The separate worktree keeps your current checkout intact. Choose an unused directory for it.
+The integrated checkout includes the six methods and their example checks.
+Run these commands from the repository root in a fresh Python 3.12 virtual environment.
 
 ```sh
-git fetch origin development/fa-07-feddf
-git worktree add --detach ../FedAggHub-FA07 bd74d93ebc5a87cc50b96611139145f3aff421bb
-python -m pip install "../FedAggHub-FA07[numpy,torch]"
+python -m pip install ".[numpy,torch]"
 python -I -c "import fedagghub; print(fedagghub.__version__)"
-python -I -m unittest discover -s ../FedAggHub-FA07/tests -v
+python -I -m unittest discover -s tests -v
 python -I validation/check_method_examples.py
 ```
 
+The [original FA-07 source](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb) is pinned for comparison.
 Expect version `0.1.0.dev7`. The [example checks](../../validation/check_method_examples.py) use synthetic data, run on CPU and need no external dataset. Leave assertions enabled. The unit suite skips optional backends when unavailable.
 
 ## Evidence at the pinned revision

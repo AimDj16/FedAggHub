@@ -7,8 +7,9 @@ and evaluation. FedAggHub will consume caller-selected contributions and return
 one model or a collection of models with diagnostics. Any reference data for
 distillation must be supplied explicitly by the caller.
 
-Only the architecture relationship vocabulary is implemented in FA-00.
-The remaining sections specify the design for subsequent stages.
+FA-00 established the architecture vocabulary. FA-01 implements the
+[full-state round contract](contracts.md). HeteroFL now supports sequential prefix selection. [FedRolex](fedrolex.md) adds rolling selection.
+[NeFL](nefl.md) supports optional blocks and type-specific state. [FedDF](feddf.md) supports cross-architecture ensemble distillation.
 
 ## Compatibility
 
@@ -37,7 +38,7 @@ requires the same ordering and meaning of the seven classes for distillation.
 - **Diagnostics** record contributing clients, weight totals and coverage where
   defined. Measurements unavailable to a strategy remain unspecified.
 
-## Proposed round contract for FA-01
+## Round design across development stages
 
 1. Prepare a distribution plan from the round identifier, model collection and
    client assignments. Record the source model version and any index maps.
@@ -64,7 +65,7 @@ requires the same ordering and meaning of the seven classes for distillation.
 | FA-01 | Core contracts and backend boundary | Fake backend, invalid inputs, round consistency, immutability |
 | FA-02 | FedAvg and architecture-wise FedAvg | Hand-calculated unequal weights, group isolation, single-group equivalence |
 | FA-03 | Parameter mapping | Extraction and reconstruction, overlap, uncovered coordinates |
-| FA-04 | HeteroFL | Static subnetwork mapping and method-specific state handling |
+| FA-04 | [HeteroFL](heterofl.md) | Static subnetwork mapping and method-specific state handling |
 | FA-05 | FedRolex | Round-dependent selection, wraparound and coverage |
 | FA-06 | NeFL | Width and depth correspondence, block-specific aggregation |
 | FA-07 | FedDF | Class alignment, ensemble targets and distillation behaviour |
