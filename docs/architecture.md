@@ -9,7 +9,7 @@ distillation must be supplied explicitly by the caller.
 
 FA-00 established the architecture vocabulary. FA-01 implements the
 [full-state round contract](contracts.md). HeteroFL now supports sequential prefix selection. [FedRolex](fedrolex.md) adds rolling selection.
-Distillation remains planned.
+[NeFL](nefl.md) supports optional blocks and type-specific state. Distillation remains planned.
 
 ## Compatibility
 
