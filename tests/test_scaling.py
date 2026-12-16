@@ -4,14 +4,16 @@ import unittest
 
 try:
     import numpy as np
-except ModuleNotFoundError:
-    np = None
+except ModuleNotFoundError as exc:
+    # Skip before importing the optional package. Surface broken installations.
+    if exc.name != "numpy":
+        raise
+    raise unittest.SkipTest("requires the numpy extra") from exc
 
 from attacks import build_attack
 from attacks.model_poisoning.scaling import ScalingAttack, SignFlippingAttack
 
 
-@unittest.skipIf(np is None, "requires numpy")
 class ScalingTests(unittest.TestCase):
     def _update(self):
         return {

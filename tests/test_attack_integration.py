@@ -1,12 +1,15 @@
-"""End-to-end integration tests: attacks compose with fedagghub aggregation."""
+"""NumPy FedAvg smoke tests for the client update interface."""
 
 import unittest
 from dataclasses import replace
 
 try:
     import numpy as np
-except ModuleNotFoundError:
-    np = None
+except ModuleNotFoundError as exc:
+    # Skip before importing the optional package. Surface broken installations.
+    if exc.name != "numpy":
+        raise
+    raise unittest.SkipTest("requires the numpy extra") from exc
 
 from fedagghub.averaging import FedAvg
 from fedagghub.core import (
@@ -21,7 +24,6 @@ from fedagghub.core import (
 from attacks import build_attack
 
 
-@unittest.skipIf(np is None, "requires numpy extra")
 class AttackIntegrationTests(unittest.TestCase):
     def setUp(self):
         from fedagghub.backends.numpy import NumPyBackend
@@ -64,6 +66,25 @@ class AttackIntegrationTests(unittest.TestCase):
         batch = list(self.updates[:count])
         batch[index] = poisoned
         return batch
+
+    def test_clean_round_contract(self):
+        """Independent oracle for counts 1 and 3 and the server-owned counter."""
+        plan, models = self._single_arch_plan(count=2)
+        result = run_round(
+            plan, models, self.updates[:2],
+            backend=self.backend, strategy=FedAvg(self.backend),
+        )
+        model, = result.models
+        expected = {"w": np.array([5, 2], dtype="f4"),
+                    "bias": np.array(2.5), "counter": np.array(0)}
+        self.assertEqual(set(model.state), set(expected))
+        for key, value in expected.items():
+            np.testing.assert_array_equal(model.state[key], value, strict=True)
+            for update in self.updates[:2]:
+                self.assertFalse(np.shares_memory(model.state[key], update.state[key]))
+        self.assertEqual(result.total_samples, 4)
+        self.assertEqual(result.contributor_ids, ("a", "b"))
+        self.assertEqual(model.spec.version, 1)
 
     def _baseline(self):
         plan, models = self._single_arch_plan(count=2)

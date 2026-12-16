@@ -14,6 +14,8 @@ The [NumPy backend](docs/averaging.md) supports sample-weighted averaging,
 [FedRolex](docs/fedrolex.md) and [NeFL](docs/nefl.md).
 Install it with `python -m pip install ".[numpy]"`. The core remains dependency-free.
 
+The optional [client experiment package](docs/attacks/README.md) requires the NumPy extra.
+
 ## Install from a checkout
 
 Use Python 3.11 or later in an activated virtual environment. From the repository root run

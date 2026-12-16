@@ -8,14 +8,16 @@ import unittest
 
 try:
     import numpy as np
-except ModuleNotFoundError:
-    np = None
+except ModuleNotFoundError as exc:
+    # Skip before importing the optional package. Surface broken installations.
+    if exc.name != "numpy":
+        raise
+    raise unittest.SkipTest("requires the numpy extra") from exc
 
 from attacks import build_attack
 from attacks.data_poisoning.label_flipping import LabelFlippingAttack
 
 
-@unittest.skipIf(np is None, "requires numpy")
 class LabelFlippingTests(unittest.TestCase):
     def test_targeted_flips_only_source_class(self) -> None:
         attack = build_attack(

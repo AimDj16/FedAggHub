@@ -1,69 +1,40 @@
-﻿# Poisoning Attacks for FedAggHub
+# Poisoning Attacks for FedAggHub
 
-Client-side poisoning attacks that compose with every aggregation strategy in
-`fedagghub`. The package is deliberately independent of `fedagghub`; it only
-assumes the update contract `parameter_name -> numpy array` (the shape of
-`fedagghub.core.Contribution.state`).
+This optional package requires NumPy. Install with `python -m pip install ".[numpy]"`.
+The aggregation core remains dependency-free.
 
-## Status
+## Validation scope
 
-Canonical baseline set complete and verified end-to-end against
-`fedagghub.core.run_round` (96 tests OK).
+The combined tests cover a single NumPy FedAvg round with two clients.
+They do not train a model, measure effectiveness or establish compatibility
+with all aggregation strategies. The model hooks accept NumPy array mappings,
+not Torch modules. The data hooks do not guarantee tensor preservation.
+FedAvg expects full states. Scalar multiplication alone does not establish
+model replacement.
 
 | Family | Attack | Hook | Registry name |
 |---|---|---|---|
 | Data poisoning | Label flipping (targeted) | `poison_data` | `label_flipping_targeted` |
 | Data poisoning | Label flipping (untargeted) | `poison_data` | `label_flipping_untargeted` |
 | Data poisoning | Backdoor (BadNets-style, tabular) | `poison_data` | `backdoor` |
-| Model poisoning | Scaling / model replacement | `poison_update` | `scaling` |
+| Model poisoning | Scaling | `poison_update` | `scaling` |
 | Model poisoning | Sign flipping | `poison_update` | `sign_flipping` |
 | Model poisoning | Gaussian noise | `poison_update` | `gaussian` |
 
-## Layout
+## Audit limitations
 
+The data hooks use offsets within each call, ignoring sample IDs. Changing
+batch boundaries or ordering can change the selected observations. Positive
+fractions select at least one eligible row when available. Position hashes
+do not certify observation identity. Record allocation and ordering separately.
+Gaussian calls repeat for a fixed seed, client, dataset and field order.
+Descriptions summarise the latest plan and are not complete replay records.
 
-## Design contract
+## Check a wheel installation
 
-Every attack subclasses `attacks.base.PoisoningAttack`:
+From the project root, in the environment containing the installed wheel
 
-* **Data poisoning** overrides `poison_data(features, labels, sample_ids)` and
-  returns modified `(features, labels)`. `poison_update` stays the default no-op.
-* **Model poisoning** overrides `poison_update(local_update, global_update)` and
-  returns a modified update mapping. `poison_data` stays the default no-op.
-
-Every attack also implements `describe()`, returning a JSON-serializable audit
-record (parameters + hashes of selected positions / triggers / parameter names).
-
-## Reproducibility
-
-* Deterministic selection via SHA-256 priority over
-  `(dataset_id, seed, client_id, position)`.
-* Deterministic Gaussian noise seeded from
-  `SHA-256("gaussian|dataset_id|seed|client_id")`.
-* Audit hashes exposed via `describe()`:
-  `LabelFlippingPlan.positions_sha256()`, `BackdoorPlan.positions_sha256()`,
-  `BackdoorPlan.trigger_sha256()`, `ScalingPlan.parameters_sha256()`.
-
-## Quick start
-
-```python
-from attacks import build_attack
-
-attack = build_attack(
-    "backdoor",
-    source_class_index=1,
-    target_class_index=0,
-    trigger_indices=(0, 40, 908),
-    trigger_values=(-1.0, 0.0, 2.0),
-    poison_fraction=0.10,
-    client_id=3,
-    seed=17,
-    dataset_id="ton_iot",
-)
-
-features, labels = attack.poison_data(features, labels, sample_ids)
-poisoned_state = attack.poison_update(local_contribution.state)
-
-python -m unittest discover -s tests -v
-# Ran 96 tests ... OK
-
+```sh
+python -I -c "import fedagghub, attacks; print(fedagghub.__file__, attacks.__file__)"
+python -I -m unittest discover -s tests -v
+```

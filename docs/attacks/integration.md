@@ -1,9 +1,8 @@
 # Integration with FedAggHub Aggregation
 
-The `attacks` package is deliberately independent of `fedagghub`. It only
-requires the contract that a client update is a mapping
-`parameter_name -> numpy array` — the same shape as
-`fedagghub.core.Contribution.state`.
+The `attacks` package is deliberately independent of `fedagghub`. The active model
+hooks require NumPy mappings. Contribution.state is generic and may instead
+be a Torch module. Only the NumPy FedAvg combination is exercised here.
 
 ## How an attack composes with a round
 

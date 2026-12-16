@@ -22,24 +22,10 @@ FedAggHub's reproducibility expectations.
 
 ## Dtype handling
 
-Noise is generated in the parameter's own floating dtype and added without
-promotion — `float32` parameters stay `float32`. Non-floating arrays (e.g.
-integer buffers) raise `TypeError` because adding Gaussian noise to them is
-undefined for this attack.
+Draws are cast to the floating array dtype before addition. Non-floating
+arrays are copied and listed as skipped. Floating buffers are not distinguished
+from parameters. The mapping order affects which values correspond to each name.
 
-## Compatibility with FedAggHub
+## Compatibility
 
-Expects the same mapping `parameter_name -> numpy array` contract as
-`fedagghub.core.Contribution.state`. Returns a new mapping with identical
-keys/shapes/dtypes, so it composes with any NumPy-backed aggregation strategy
-(FedAvg, ClusterFedAvg, HeteroFL, FedRolex, NeFL).
-
-## Role in the canonical triad
-
-| Attack | Direction | Target |
-|---|---|---|
-| Scaling / model replacement | Amplify | Targeted misclassification |
-| Sign flipping | Negate | Untargeted disruption |
-| **Gaussian noise** | Perturb | Untargeted disruption |
-
-Reporting all three gives reviewers the standard MPA baseline set.
+Only NumPy mappings are accepted. See [validation scope](README.md).
