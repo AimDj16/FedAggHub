@@ -1,4 +1,4 @@
-﻿"""Canonical backdoor (BadNets-style) attack for federated learning.
+"""Canonical backdoor (BadNets-style) attack for federated learning.
 
 A malicious client injects a fixed **feature-space trigger** into a fraction of
 its source-class samples and relabels those rows to a target class. After

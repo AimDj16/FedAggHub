@@ -1,4 +1,4 @@
-﻿"""Scaling (model-replacement) attack and its sign-flipping variant.
+"""Scaling (model-replacement) attack and its sign-flipping variant.
 
 A malicious client multiplies every coordinate of its local update ``Δθ`` by a
 scalar factor ``η`` before upload:

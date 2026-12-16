@@ -1,4 +1,4 @@
-﻿"""Client-side poisoning attacks for federated learning."""
+"""Client-side poisoning attacks for federated learning."""
 
 from __future__ import annotations
 

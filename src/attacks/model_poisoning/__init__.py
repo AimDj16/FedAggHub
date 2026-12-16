@@ -1,4 +1,4 @@
-﻿"""Canonical model-poisoning attacks for federated learning.
+"""Canonical model-poisoning attacks for federated learning.
 
 Unlike data poisoning (which changes the client's local data), model poisoning
 leaves the training data intact and manipulates the **update** the client

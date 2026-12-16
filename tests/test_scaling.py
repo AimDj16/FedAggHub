@@ -1,4 +1,4 @@
-﻿"""Tests for scaling / model-replacement and sign-flipping attacks."""
+"""Tests for scaling / model-replacement and sign-flipping attacks."""
 
 import unittest
 

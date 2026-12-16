@@ -1,4 +1,4 @@
-﻿"""Canonical label-flipping attacks for federated learning.
+"""Canonical label-flipping attacks for federated learning.
 
 A label-flipping attacker controls a subset of clients and changes the labels
 in their local training data before local training starts. Two variants:

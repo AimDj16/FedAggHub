@@ -1,4 +1,4 @@
-﻿"""Base interface for client-side poisoning attacks in federated learning.
+"""Base interface for client-side poisoning attacks in federated learning.
 
 FedAggHub aggregates what clients upload. An attack acts *before* that upload,
 either on the client's local training data (data poisoning) or on the update

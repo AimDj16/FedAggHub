@@ -1,4 +1,4 @@
-﻿# Label Flipping Attack
+# Label Flipping Attack
 
 **Type:** Data poisoning (DPA)
 **Threat model:** A subset of clients are malicious and control the labels in

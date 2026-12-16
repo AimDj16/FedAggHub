@@ -1,4 +1,4 @@
-﻿# Backdoor (BadNets-style, tabular)
+# Backdoor (BadNets-style, tabular)
 
 **Type:** Data poisoning (DPA), targeted + conditional
 **Threat model:** A subset of clients stamp a fixed feature-space trigger into

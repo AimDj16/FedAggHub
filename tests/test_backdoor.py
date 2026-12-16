@@ -1,4 +1,4 @@
-﻿"""Tests for the BadNets-style tabular backdoor attack."""
+"""Tests for the BadNets-style tabular backdoor attack."""
 
 import unittest
 

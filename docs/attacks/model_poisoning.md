@@ -1,4 +1,4 @@
-﻿# Model Poisoning: Scaling and Sign Flipping
+# Model Poisoning: Scaling and Sign Flipping
 
 **Type:** Model poisoning (MPA)
 **Threat model:** A subset of clients modify the **update** they upload. The

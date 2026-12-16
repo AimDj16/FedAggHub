@@ -1,4 +1,4 @@
-﻿"""Tests for label-flipping attacks.
+"""Tests for label-flipping attacks.
 
 Uses ``unittest`` to match the rest of FedAggHub. NumPy is optional in the
 core package, so the suite is skipped when it is unavailable.
