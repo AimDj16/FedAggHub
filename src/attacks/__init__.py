@@ -1,9 +1,4 @@
-﻿"""Client-side poisoning attacks for federated learning.
-
-This package is intentionally independent of :mod:`fedagghub` so that every
-aggregation method can be tested against every attack without touching the
-aggregation code.
-"""
+﻿"""Client-side poisoning attacks for federated learning."""
 
 from __future__ import annotations
 
@@ -15,12 +10,18 @@ from attacks.data_poisoning.label_flipping import (
     LabelFlippingAttack,
     LabelFlippingPlan,
 )
+from attacks.model_poisoning.scaling import (
+    ScalingAttack,
+    ScalingPlan,
+    SignFlippingAttack,
+)
 
-# Name -> constructor. Extend as new attacks are added.
 _REGISTRY: dict[str, Any] = {
     "label_flipping_targeted": LabelFlippingAttack,
     "label_flipping_untargeted": LabelFlippingAttack,
     "backdoor": BackdoorAttack,
+    "scaling": ScalingAttack,
+    "sign_flipping": SignFlippingAttack,
 }
 
 
@@ -41,5 +42,8 @@ __all__ = [
     "LabelFlippingPlan",
     "BackdoorAttack",
     "BackdoorPlan",
+    "ScalingAttack",
+    "ScalingPlan",
+    "SignFlippingAttack",
     "build_attack",
 ]
