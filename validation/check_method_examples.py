@@ -1,7 +1,9 @@
-"""Run against commit bd74d93 with NumPy and PyTorch installed. Synthetic data only.
+"""Run against the current checkout with NumPy and PyTorch installed. Synthetic data only.
 Use python validation/check_method_examples.py without -O. No repository edits or network access.
 """
 from importlib.metadata import version
+from pathlib import Path
+import tomllib
 
 import numpy as np
 import torch
@@ -15,8 +17,14 @@ from fedagghub.fedrolex import FedRolex
 from fedagghub.nefl import NeFL, Submodel, Shared
 from fedagghub.feddf import FedDF, Distillation
 
-if not __debug__ or version("fedagghub") != "0.1.0.dev7":
-    raise RuntimeError("Use 0.1.0.dev7 and enable Python assertions")
+if not __debug__:
+    raise RuntimeError("Enable Python assertions (omit -O and -OO)")
+with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as config:
+    expected = tomllib.load(config)["project"]["version"]
+installed = version("fedagghub")
+if installed != expected:
+    raise RuntimeError(f"Expected fedagghub {expected} from this checkout, found {installed}")
+print(f"FedAggHub {installed} matches this checkout")
 torch.set_num_threads(1)
 torch.manual_seed(42)
 backend = NumPyBackend()

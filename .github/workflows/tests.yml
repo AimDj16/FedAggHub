@@ -44,3 +44,4 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install ".[numpy,torch]"
       - run: python -I -m unittest discover -s tests -v
+      - run: python -I validation/check_method_examples.py

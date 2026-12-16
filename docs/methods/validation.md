@@ -15,7 +15,7 @@ python -I validation/check_method_examples.py
 ```
 
 The [original FA-07 source](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb) is pinned for comparison.
-Expect version `0.1.0.dev7`. The [example checks](../../validation/check_method_examples.py) use synthetic data, run on CPU and need no external dataset. Leave assertions enabled. The unit suite skips optional backends when unavailable.
+The installed version must match the current checkout’s `pyproject.toml`. The original FA-07 evidence used `0.1.0.dev7`. The [example checks](../../validation/check_method_examples.py) use synthetic data, run on CPU and need no external dataset. Leave assertions enabled. The unit suite skips optional backends when unavailable.
 
 ## Evidence at the pinned revision
 
