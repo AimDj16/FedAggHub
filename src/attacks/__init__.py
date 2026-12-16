@@ -10,6 +10,7 @@ from attacks.data_poisoning.label_flipping import (
     LabelFlippingAttack,
     LabelFlippingPlan,
 )
+from attacks.model_poisoning.gaussian import GaussianAttack, GaussianPlan
 from attacks.model_poisoning.scaling import (
     ScalingAttack,
     ScalingPlan,
@@ -22,6 +23,7 @@ _REGISTRY: dict[str, Any] = {
     "backdoor": BackdoorAttack,
     "scaling": ScalingAttack,
     "sign_flipping": SignFlippingAttack,
+    "gaussian": GaussianAttack,
 }
 
 
@@ -45,5 +47,7 @@ __all__ = [
     "ScalingAttack",
     "ScalingPlan",
     "SignFlippingAttack",
+    "GaussianAttack",
+    "GaussianPlan",
     "build_attack",
 ]
