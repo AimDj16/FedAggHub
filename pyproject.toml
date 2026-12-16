@@ -1,4 +1,4 @@
-[build-system]
+﻿[build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
@@ -16,5 +16,5 @@ torch = ["torch>=2.2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["fedagghub*"]
+include = ["fedagghub*", "attacks*"]
 namespaces = false
