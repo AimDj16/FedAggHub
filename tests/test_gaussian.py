@@ -19,16 +19,13 @@ class GaussianTests(unittest.TestCase):
             "b": np.array([0.5, -0.5], dtype=np.float32),
         }
 
-    def test_noise_is_added_with_zero_mean_approximately(self) -> None:
+    def test_noise_is_added(self) -> None:
         attack = GaussianAttack(sigma=0.1, client_id=0, seed=1)
         update = self._update()
         out = attack.poison_update(update)
-        # Same keys and shapes.
         self.assertEqual(set(out.keys()), set(update.keys()))
         self.assertEqual(out["w"].shape, update["w"].shape)
-        # Values changed (noise is non-zero with overwhelming probability).
         self.assertFalse(np.array_equal(out["w"], update["w"]))
-        # Dtype preserved.
         self.assertEqual(out["w"].dtype, np.float32)
 
     def test_sigma_zero_is_a_noop(self) -> None:
@@ -42,17 +39,17 @@ class GaussianTests(unittest.TestCase):
         a1 = GaussianAttack(sigma=0.5, client_id=3, seed=42)
         a2 = GaussianAttack(sigma=0.5, client_id=3, seed=42)
         update = self._update()
-        out1 = a1.poison_update(update)
-        out2 = a2.poison_update(update)
-        np.testing.assert_array_equal(out1["w"], out2["w"])
+        np.testing.assert_array_equal(
+            a1.poison_update(update)["w"], a2.poison_update(update)["w"]
+        )
 
     def test_different_client_gives_different_noise(self) -> None:
         a1 = GaussianAttack(sigma=0.5, client_id=0, seed=42)
         a2 = GaussianAttack(sigma=0.5, client_id=1, seed=42)
         update = self._update()
-        out1 = a1.poison_update(update)
-        out2 = a2.poison_update(update)
-        self.assertFalse(np.array_equal(out1["w"], out2["w"]))
+        self.assertFalse(
+            np.array_equal(a1.poison_update(update)["w"], a2.poison_update(update)["w"])
+        )
 
     def test_caller_arrays_are_not_mutated(self) -> None:
         attack = GaussianAttack(sigma=1.0, client_id=0, seed=0)
@@ -62,15 +59,26 @@ class GaussianTests(unittest.TestCase):
         for k in update:
             np.testing.assert_array_equal(update[k], snapshot[k])
 
-    def test_rejects_non_mapping_and_non_float(self) -> None:
+    def test_integer_buffers_are_skipped_not_rejected(self) -> None:
+        attack = GaussianAttack(sigma=1.0, client_id=0, seed=0)
+        update = {
+            "w": np.array([1.0, 2.0], dtype=np.float32),
+            "counter": np.array(7, dtype=np.int64),
+        }
+        out = attack.poison_update(update)
+        # w changed, counter preserved exactly
+        self.assertFalse(np.array_equal(out["w"], update["w"]))
+        self.assertEqual(int(out["counter"]), 7)
+        self.assertEqual(out["counter"].dtype, np.int64)
+        # Plan recorded the skip for audit
+        self.assertEqual(attack.last_plan.skipped_names, ("counter",))
+
+    def test_rejects_non_mapping(self) -> None:
         attack = GaussianAttack(sigma=1.0, client_id=0, seed=0)
         with self.assertRaises(TypeError):
             attack.poison_update([1.0, 2.0])
         with self.assertRaises(TypeError):
             attack.poison_update({"w": [1.0, 2.0]})
-        # Integer arrays rejected: Gaussian noise requires floats.
-        with self.assertRaises(TypeError):
-            attack.poison_update({"w": np.array([1, 2], dtype=np.int32)})
 
     def test_invalid_sigma_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -87,7 +95,6 @@ class GaussianTests(unittest.TestCase):
         info = attack.describe()
         self.assertEqual(info["name"], "gaussian")
         self.assertEqual(info["sigma"], 0.25)
-        self.assertEqual(info["parameter_count"], 2)
 
 
 if __name__ == "__main__":

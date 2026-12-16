@@ -1,22 +1,4 @@
-"""Gaussian noise model-poisoning attack.
-
-A malicious client adds zero-mean Gaussian noise to every coordinate of its
-local update before upload:
-
-    Δθ' = Δθ + N(0, σ² I)
-
-Unlike scaling (which biases the update toward the attacker's model) and sign
-flipping (which negates it), Gaussian noise models an **untargeted availability
-attack**: its goal is to degrade global convergence, not to force a specific
-prediction.
-
-The noise is sampled from a NumPy ``Generator`` seeded by
-``(seed, client_id)`` so the same client + seed always produces the same noise
-vector — matching FedAggHub's reproducibility expectations.
-
-Dtype handling: noise is generated in the array's own floating dtype so float32
-parameters stay float32 (no silent promotion to float64).
-"""
+"""Gaussian noise model-poisoning attack."""
 
 from __future__ import annotations
 
@@ -37,6 +19,7 @@ class GaussianPlan:
     client_id: int
     seed: int
     parameter_names: tuple[str, ...]
+    skipped_names: tuple[str, ...] = ()
 
     def parameters_sha256(self) -> str:
         h = hashlib.sha256()
@@ -53,13 +36,11 @@ def _is_mapping_of_arrays(update: Any) -> bool:
 
 
 class GaussianAttack(PoisoningAttack):
-    """Add zero-mean Gaussian noise to every coordinate of the update.
+    """Add zero-mean Gaussian noise to every **floating** coordinate.
 
-    Parameters:
-        sigma: Standard deviation of the noise, ``σ >= 0``. ``0`` is a no-op.
-        client_id: Client performing the attack (seed component + audit).
-        seed: Master reproducibility seed.
-        dataset_id: Dataset tag (audit only).
+    Non-floating buffers (e.g. integer counters) are passed through unchanged,
+    because Gaussian noise is undefined on integer parameters. The plan records
+    which parameters were skipped for audit.
     """
 
     def __init__(
@@ -80,23 +61,13 @@ class GaussianAttack(PoisoningAttack):
         self.last_plan: GaussianPlan | None = None
 
     def _rng(self) -> np.random.Generator:
-        """Deterministic RNG derived from ``(seed, client_id)``."""
         h = hashlib.sha256()
         h.update(f"gaussian|{self.dataset_id}|{self.seed}|{self.client_id}".encode("ascii"))
         seed_int = int.from_bytes(h.digest()[:8], "big")
         return np.random.default_rng(seed_int)
 
     def poison_update(self, local_update: Any, global_update: Any = None) -> Any:
-        """Return ``local_update + N(0, σ²)`` coordinate-wise.
-
-        Parameters:
-            local_update: Mapping ``param_name -> ndarray``.
-            global_update: Ignored (interface compatibility).
-
-        Returns:
-            A new mapping of the same keys/shapes/dtypes with Gaussian noise
-            added. Float arrays are needed; integer arrays raise ``TypeError``.
-        """
+        """Return ``local_update + N(0, σ²)`` on floating parameters only."""
         if not _is_mapping_of_arrays(local_update):
             raise TypeError(
                 "local_update must be a mapping of parameter name to numpy array"
@@ -104,22 +75,26 @@ class GaussianAttack(PoisoningAttack):
 
         rng = self._rng()
         out: dict[str, np.ndarray] = {}
+        touched: list[str] = []
+        skipped: list[str] = []
         for name, arr in local_update.items():
             if not np.issubdtype(arr.dtype, np.floating):
-                raise TypeError(
-                    f"parameter {name!r} has non-floating dtype {arr.dtype}; "
-                    "Gaussian noise requires float arrays"
-                )
+                # Integer/boolean buffers are passed through untouched.
+                out[name] = arr.copy()
+                skipped.append(name)
+                continue
             noise = rng.normal(loc=0.0, scale=self.sigma, size=arr.shape).astype(
                 arr.dtype, copy=False
             )
-            out[name] = (arr + noise).astype(arr.dtype, copy=False)
+            out[name] = np.asarray(arr + noise, dtype=arr.dtype).reshape(arr.shape)
+            touched.append(name)
 
         self.last_plan = GaussianPlan(
             sigma=self.sigma,
             client_id=self.client_id,
             seed=self.seed,
-            parameter_names=tuple(local_update.keys()),
+            parameter_names=tuple(touched),
+            skipped_names=tuple(skipped),
         )
         return out
 
@@ -134,4 +109,5 @@ class GaussianAttack(PoisoningAttack):
         if self.last_plan is not None:
             info["parameters_sha256"] = self.last_plan.parameters_sha256()
             info["parameter_count"] = len(self.last_plan.parameter_names)
+            info["skipped_parameters"] = list(self.last_plan.skipped_names)
         return info

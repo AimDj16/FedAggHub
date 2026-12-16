@@ -1,21 +1,4 @@
-"""Scaling (model-replacement) attack and its sign-flipping variant.
-
-A malicious client multiplies every coordinate of its local update ``Δθ`` by a
-scalar factor ``η`` before upload:
-
-    Δθ' = η · Δθ
-
-For FedAvg with ``|S_t|`` participants out of ``N`` total clients, the classic
-choice ``η = N / |S_t|`` makes the single malicious contribution equal to the
-full global step in expectation, effectively replacing the global model with
-the attacker's model (Bagdasaryan et al. 2020).
-
-The **sign-flipping** variant negates the update (``η = -1``) and models an
-untargeted availability attack.
-
-All arithmetic is coordinate-wise and preserves the caller's array dtypes and
-shapes. The attack never mutates the caller's arrays in place.
-"""
+"""Scaling (model-replacement) attack and its sign-flipping variant."""
 
 from __future__ import annotations
 
@@ -52,17 +35,21 @@ def _is_mapping_of_arrays(update: Any) -> bool:
     )
 
 
-class ScalingAttack(PoisoningAttack):
-    """Multiply the client update by a scalar factor.
+def _scale_array(arr: np.ndarray, factor: float) -> np.ndarray:
+    """Return ``factor * arr`` as a new ndarray of the same shape/dtype.
 
-    Parameters:
-        factor: Multiplicative factor ``η``. ``N / |S_t|`` gives the classic
-            model-replacement strength for FedAvg; ``> 1`` amplifies,
-            ``0 < η < 1`` damps.
-        client_id: Client performing the attack (audit only).
-        seed: Reproducibility seed (audit only).
-        dataset_id: Dataset tag (audit only).
+    Works for 0-d arrays too: ``np.array(1) * 10.0`` returns a scalar, so we
+    re-wrap with ``np.asarray(..., dtype=arr.dtype)`` and ``.reshape(arr.shape)``
+    to guarantee an ndarray with the original shape comes back.
     """
+    scaled = np.asarray(arr, dtype=np.float64) * factor
+    out = scaled.astype(arr.dtype, copy=False)
+    # Preserve exact shape, including 0-d arrays.
+    return np.asarray(out).reshape(arr.shape)
+
+
+class ScalingAttack(PoisoningAttack):
+    """Multiply the client update by a scalar factor."""
 
     def __init__(
         self,
@@ -82,25 +69,16 @@ class ScalingAttack(PoisoningAttack):
         self.last_plan: ScalingPlan | None = None
 
     def poison_update(self, local_update: Any, global_update: Any = None) -> Any:
-        """Return ``factor * local_update`` (coordinate-wise).
-
-        Parameters:
-            local_update: Mapping ``param_name -> ndarray`` (a
-                :class:`fedagghub.core.Contribution.state`, for instance).
-            global_update: Ignored (kept for interface compatibility).
-
-        Returns:
-            A new mapping of the same shape/dtype with every array scaled.
-        """
+        """Return ``factor * local_update`` (coordinate-wise)."""
         if not _is_mapping_of_arrays(local_update):
             raise TypeError(
                 "local_update must be a mapping of parameter name to numpy array"
             )
 
-        out: dict[str, np.ndarray] = {}
-        for name, arr in local_update.items():
-            scaled = arr.astype(arr.dtype, copy=True) * self.factor
-            out[name] = scaled.astype(arr.dtype, copy=False)
+        out: dict[str, np.ndarray] = {
+            name: _scale_array(arr, self.factor)
+            for name, arr in local_update.items()
+        }
 
         self.last_plan = ScalingPlan(
             factor=self.factor,
@@ -126,11 +104,7 @@ class ScalingAttack(PoisoningAttack):
 
 
 class SignFlippingAttack(ScalingAttack):
-    """Negate every coordinate of the client update (``factor = -1``).
-
-    Models an untargeted model-poisoning attack (sign flipping) that disrupts
-    convergence without aiming at a specific class.
-    """
+    """Negate every coordinate of the client update (``factor = -1``)."""
 
     def __init__(
         self,
