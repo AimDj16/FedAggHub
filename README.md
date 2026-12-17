@@ -3,8 +3,12 @@
 FedAggHub is a standalone Python library for federated aggregation. The first
 development milestone focuses on model heterogeneity.
 
-[**Explore all six aggregation methods**](docs/methods/README.md) · [Validation and replay](docs/methods/validation.md) ·
+[**Explore all seven aggregation methods**](docs/methods/README.md) · [Validation and replay](docs/methods/validation.md) ·
 [FA-08A CIFAR-10 pilot and FA-08B readiness](benchmarks/fa08/README.md)
+
+**FA-09A/B** adds [master-free DC-FL S4](docs/dcfl.md) with accuracy as
+the primary validation metric and macro-F1 as a supplementary ablation.
+Install both extras with `python -m pip install ".[numpy,torch]"`.
 
 **FA-07** adds [FedDF ensemble distillation](docs/feddf.md) through the optional
 PyTorch backend. Install it with `python -m pip install ".[torch]"`.

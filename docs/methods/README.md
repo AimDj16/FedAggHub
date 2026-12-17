@@ -12,6 +12,7 @@ Start with the relationship between the client models. A shared output vocabular
 | [FedRolex](fedrolex.md) | Nested widths with rotating selections | How channel coverage can hide untouched connections |
 | [NeFL](nefl.md) | Compatible widths and removable blocks | Which weights are shared and which stay specific to a type |
 | [FedDF](feddf.md) | Different models with common inputs and class order | How one ensemble teaches several students |
+| [DC-FL S4](../dcfl.md) | A shared unlabelled pool and separate labelled validation | How one frozen source teaches the others and candidates are accepted or restored |
 
 ## Read the examples together
 
@@ -19,7 +20,7 @@ For two uploads of 2 and 10 with sample counts 1 and 3, FedAvg gives 8. HeteroFL
 
 ## Package conventions
 
-The pages describe the [FA-07 implementation](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb) and link to the relevant API examples and primary sources. Each algorithm describes one server round. The caller controls client training, data partitioning and participation.
+The first six pages describe the [FA-07 implementation](https://github.com/AimDj16/FedAggHub/tree/bd74d93ebc5a87cc50b96611139145f3aff421bb) and link to the relevant API examples and primary sources. Each algorithm describes one server round. The caller controls client training, data partitioning and participation.
 
 - FedAvg, ClusterFedAvg and FedDF use `run_round`.
 - HeteroFL and FedRolex use `prepare`, `extract` and `aggregate`. The general mapped averaging routine has different weighting semantics.
